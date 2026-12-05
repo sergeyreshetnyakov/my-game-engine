@@ -1,52 +1,43 @@
 #pragma once
+#include <HandmadeMath.h>
 #include <sokol_gfx.h>
-#include "renderer_types.h"
-#include "resources/camera.h"
-#include "resources/mesh.h"
-#include "resources/texture.h"
+
+#include <memory>
+#include <vector>
+
 #include "resources/material.h"
-#include "resources/instance.h"
+#include "resources/mesh.h"
 
-struct renderer {
-    renderer_camera camera;
-    
-    sg_pipeline pipeline;
-    sg_sampler sampler;
-    renderer_mip_levels_t mip_levels;
+namespace renderer {
 
-    renderer_log_func_t log_func;
-    
-    renderer_mesh *meshes;
-    renderer_mesh_id mesh_count;
-    renderer_mesh_id mesh_capacity;
-
-    renderer_instance *instances;
-    renderer_instance_id instance_count;
-    renderer_instance_id instance_capacity;
-
-    renderer_texture *textures;
-    renderer_texture_id texture_count;
-    renderer_texture_id texture_capacity;
-    renderer_texture_id white_texture;
-    renderer_texture_id fallback_texture;
-
-    renderer_material *materials;
-    renderer_material_id material_count;
-    renderer_material_id material_capacity;
+struct Instance {
+    Mesh* mesh;
+    Material* material;
+    HMM_Mat4 model_matrix;
 };
 
-typedef struct {
-    renderer_camera camera;
-    renderer_texture_filter texture_filter;
-    renderer_texture_filter mipmap_filter;
-    renderer_mip_levels_t mip_levels;
-    renderer_log_func_t log_func;
-} renderer_desc;
+class Renderer {
+   private:
+    std::vector<Instance> queue;
+    sg_pipeline default_pipeline;
+    sg_sampler default_sampler;
+    sg_pass_action pass_action;
 
-renderer* make_renderer(renderer_desc *desc);
+   public:
+    Renderer(sg_filter texture_filter);
+    ~Renderer();
 
-void renderer_draw_frame(renderer *r);
+    void push_instance_to_queue(Instance instance) { queue.push_back(instance); }
+    void begin_pass();
+    void draw_frame(HMM_Mat4 view_projection_matrix);
+    void end_pass() {
+        queue.clear();
+        sg_end_pass();
+    }
+    void commit() { sg_commit(); }
+    // sg_pipeline get_default_pipeline() { return default_pipeline; }
+    // sg_sampler get_default_sampler() { return default_sampler; }
+};
 
-void renderer_free_resources(renderer *r);
-
-void renderer_destroy(renderer *r);
+std::shared_ptr<Renderer> create_renderer(sg_filter texture_filter);
+};  // namespace renderer

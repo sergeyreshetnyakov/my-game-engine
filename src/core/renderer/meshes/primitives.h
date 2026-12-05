@@ -1,41 +1,15 @@
 #pragma once
-#include "../renderer_types.h"
 
-typedef struct {
-    float width;
-    float depth;
-    uint16_t tiles;
-} meshes_plane_desc;
+#include <memory>
 
-typedef struct {
-    float width;
-    float height;
-    float depth;
-    uint16_t tiles;
-} meshes_box_desc;
+#include "core/renderer/resources/mesh.h"
 
-typedef struct {
-    float radius;
-    uint16_t slices;
-    uint16_t stacks;
-} meshes_sphere_desc;
-
-typedef struct {
-    float radius;
-    float height;
-    uint16_t slices; 
-    uint16_t stacks;
-} meshes_cylinder_desc;
-
-typedef struct {
-    float radius;
-    float ring_radius;
-    uint16_t sides;
-    uint16_t rings;
-} meshes_torus_desc;
-
-renderer_mesh_id meshes_make_plane(renderer *r, meshes_plane_desc *desc);
-renderer_mesh_id meshes_make_box(renderer *r, meshes_box_desc *desc);
-renderer_mesh_id meshes_make_sphere(renderer *r, meshes_sphere_desc *desc);
-renderer_mesh_id meshes_make_cylinder(renderer *r, meshes_cylinder_desc *desc);
-renderer_mesh_id meshes_make_torus(renderer *r, meshes_torus_desc *desc);
+namespace renderer {
+std::shared_ptr<Mesh> create_plane_mesh(float width, float depth, uint32_t tiles);
+std::shared_ptr<Mesh> create_box_mesh(float width, float height, float depth, uint32_t tiles);
+std::shared_ptr<Mesh> create_sphere_mesh(float radius, uint32_t slices, uint32_t stacks);
+std::shared_ptr<Mesh> create_cylinder_mesh(float radius, float height, uint32_t slices,
+                                           uint32_t stacks);
+std::shared_ptr<Mesh> create_torus_mesh(float radius, float ring_radius, uint16_t sides,
+                                        uint16_t rings);
+};  // namespace renderer

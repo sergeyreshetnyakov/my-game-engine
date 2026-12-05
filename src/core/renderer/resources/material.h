@@ -1,18 +1,30 @@
 #pragma once
 #include <sokol_gfx.h>
-#include <HandmadeMath.h>
-#include "../renderer_types.h"
 
-typedef struct {
+#include <memory>
+
+#include "HandmadeMath.h"
+#include "texture.h"
+
+namespace renderer {
+class Material {
+   private:
+    std::shared_ptr<Texture> diffuse_texture;
+
+   public:
     sg_view diffuse;
-    HMM_Vec4 tint;
-} renderer_material;
+    HMM_Vec4 diffuse_color;
+    Material(std::shared_ptr<Texture> _diffuse_texture, HMM_Vec4 _diffuse_color);
+    Material(HMM_Vec4 _diffuse_color);
+    ~Material();
+};
 
-typedef struct {
-    renderer_texture_id diffuse;
-    HMM_Vec4 tint;
-} renderer_material_desc;
+inline std::shared_ptr<Material> create_material(std::shared_ptr<Texture> diffuse_texture,
+                                                 HMM_Vec4 diffuse_color) {
+    return std::make_shared<Material>(diffuse_texture, diffuse_color);
+}
 
-renderer_material_id renderer_make_material(renderer *r, renderer_material_desc *desc);
-
-renderer_material_id renderer_make_color_material(renderer *r, HMM_Vec4 color);
+inline std::shared_ptr<Material> create_material(HMM_Vec4 diffuse_color) {
+    return std::make_shared<Material>(diffuse_color);
+}
+};  // namespace renderer

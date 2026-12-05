@@ -1,0 +1,198 @@
+[sg][error][id:340] D:/my-game-engine/build/_deps/sokol-src/sokol_gfx.h:26719:0:
+	VALIDATE_VIEWDESC_RESOURCE_ALIVE: sg_view_desc: resource object is no longer alive (.buffer or .image)
+
+[sg][panic][id:665] D:/my-game-engine/build/_deps/sokol-src/sokol_gfx.h:25966:0:
+	VALIDATION_FAILED: validation layer checks failed
+
+material.h
+#pragma once
+#include <sokol_gfx.h>
+
+#include "HandmadeMath.h"
+#include "texture.h"
+
+namespace renderer {
+class Material {
+   public:
+    sg_view diffuse;
+    HMM_Vec4 diffuse_color;
+    Material(Texture _diffuse_texture, HMM_Vec4 _diffuse_color);
+    Material(HMM_Vec4 _diffuse_color);
+    ~Material();
+};
+};  // namespace renderer
+
+material.cpp
+#include "material.h"
+
+#include "HandmadeMath.h"
+#include "core/renderer/resources/texture.h"
+
+renderer::Material::Material(renderer::Texture _diffuse_texture, HMM_Vec4 _diffuse_color)
+    : diffuse_color(_diffuse_color) {
+    sg_view_desc diffuse_view_desc = {};
+    diffuse_view_desc.texture.image = _diffuse_texture.image;
+    diffuse = sg_make_view(&diffuse_view_desc);
+}
+
+renderer::Material::Material(HMM_Vec4 _diffuse_color) : diffuse_color(_diffuse_color) {
+    sg_view_desc diffuse_view_desc = {};
+    diffuse_view_desc.texture.image = renderer::create_white_texture().image;
+    diffuse = sg_make_view(diffuse_view_desc);
+}
+
+renderer::Material::~Material() { sg_destroy_view(diffuse); }
+
+mesh.h
+#pragma once
+#include <sokol_gfx.h>
+
+namespace renderer {
+using index_number_t = uint32_t;
+using index_t = uint32_t;
+const sg_index_type INDEX_TYPE = SG_INDEXTYPE_UINT32;
+
+const sg_vertex_format VERTEX_POSITION_FORMAT = SG_VERTEXFORMAT_FLOAT3;
+const sg_vertex_format VERTEX_NORMAL_FORMAT = SG_VERTEXFORMAT_FLOAT3;
+const sg_vertex_format VERTEX_UV_FORMAT = SG_VERTEXFORMAT_FLOAT2;
+
+struct Vertex {
+    float position[3];
+    float normal[3];
+    float uv[2];
+};
+
+class Mesh {
+   public:
+    sg_buffer index_buffer;
+    sg_buffer vertex_buffer;
+    index_number_t index_number;
+
+    Mesh(Vertex* vertices, size_t vertices_size, index_t* indices, index_number_t _index_number);
+    ~Mesh();
+};
+};  // namespace renderer
+mesh.cpp
+#include "mesh.h"
+
+renderer::Mesh::Mesh(Vertex* vertices, size_t vertices_size, index_t* indices,
+                     index_number_t _index_number) {
+    index_number = _index_number;
+    sg_buffer_desc index_buffer_desc = {};
+    index_buffer_desc.usage.index_buffer = true;
+    index_buffer_desc.data = {
+        .ptr = indices,
+        .size = sizeof(index_t) * index_number,
+    };
+    index_buffer = sg_make_buffer(&index_buffer_desc);
+
+    sg_buffer_desc vertex_buffer_desc = {};
+    vertex_buffer_desc.data = {
+        .ptr = vertices,
+        .size = vertices_size,
+    };
+    vertex_buffer = sg_make_buffer(vertex_buffer_desc);
+}
+
+renderer::Mesh::~Mesh() {
+    sg_destroy_buffer(vertex_buffer);
+    sg_destroy_buffer(index_buffer);
+}
+
+texture.h
+#pragma once
+#include <sokol_gfx.h>
+
+namespace renderer {
+class Texture {
+   public:
+    sg_image image;
+
+    Texture(const char* path);
+    Texture(sg_image _image) : image(_image) { sg_destroy_image(image); };
+
+    ~Texture() { sg_destroy_image(image); };
+};
+
+Texture create_white_texture();
+Texture create_chess_texture();
+};  // namespace renderer
+
+texture.cpp
+#include "texture.h"
+
+#include <memory.h>
+#include <stb_image.h>
+
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+renderer::Texture::Texture(const char* path) {
+    int width, height, channels;
+    unsigned char* data = stbi_load(path, &width, &height, &channels, 4);
+    if (!data) {
+        std::cout << "failed to load image " << path << std::endl
+                  << stbi_failure_reason() << std::endl;
+        image = renderer::create_chess_texture().image;
+        return;
+    }
+    sg_image_desc image_desc = {};
+    image_desc.width = width;
+    image_desc.height = height;
+    image_desc.pixel_format = SG_PIXELFORMAT_RGBA8;
+    image_desc.data = {
+        .ptr = data,
+        .size = size_t(width * height * 4),
+    };
+
+    image = sg_make_image(image_desc);
+
+    stbi_image_free(data);
+}
+
+renderer::Texture renderer::create_white_texture() {
+    static const uint8_t white[4] = {255, 255, 255, 255};
+    sg_image_desc white_image_desc = {};
+    white_image_desc.width = 1;
+    white_image_desc.height = 1;
+    white_image_desc.pixel_format = SG_PIXELFORMAT_RGBA8;
+    white_image_desc.data = {.ptr = &white, .size = sizeof(white)};
+
+    sg_image white_texture = sg_make_image(&white_image_desc);
+
+    return renderer::Texture(white_texture);
+}
+
+renderer::Texture renderer::create_chess_texture() {
+    const int size = 64;
+    const int tile_size = 8;
+    std::vector<uint8_t> data(size * size * 4);
+
+    for (int y = 0; y < size; y++) {
+        for (int x = 0; x < size; x++) {
+            int idx = (y * size + x) * 4;
+            int c = ((x / tile_size) + (y / tile_size)) % 2;
+            if (c) {
+                data[idx] = 255;
+                data[idx + 1] = 0;
+                data[idx + 2] = 255;
+            } else {
+                data[idx] = 0;
+                data[idx + 1] = 0;
+                data[idx + 2] = 0;
+            }
+            data[idx + 3] = 255;
+        }
+    }
+
+    sg_image_desc chess_image_desc = {};
+    chess_image_desc.width = size;
+    chess_image_desc.height = size;
+    chess_image_desc.pixel_format = SG_PIXELFORMAT_RGBA8;
+    chess_image_desc.data = {.ptr = data.data(), .size = data.size()};
+
+    sg_image chess_texture = sg_make_image(&chess_image_desc);
+
+    return renderer::Texture(chess_texture);
+}
