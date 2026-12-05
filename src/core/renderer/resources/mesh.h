@@ -1,18 +1,28 @@
 #pragma once
 #include <sokol_gfx.h>
-#include "../renderer_types.h"
 
-typedef struct {
-    sg_buffer vertex_buffer;
+namespace renderer {
+using index_number_t = uint16_t;
+using index_t = uint16_t;
+const sg_index_type INDEX_TYPE = SG_INDEXTYPE_UINT16;
+
+const sg_vertex_format VERTEX_POSITION_FORMAT = SG_VERTEXFORMAT_FLOAT3;
+const sg_vertex_format VERTEX_NORMAL_FORMAT = SG_VERTEXFORMAT_FLOAT3;
+const sg_vertex_format VERTEX_UV_FORMAT = SG_VERTEXFORMAT_FLOAT2;
+
+struct Vertex {
+    float position[3];
+    float normal[3];
+    float uv[2];
+};
+
+class Mesh {
+   public:
     sg_buffer index_buffer;
-    renderer_index_count_t  index_count;
-} renderer_mesh;
+    sg_buffer vertex_buffer;
+    index_number_t index_number;
 
-typedef struct {
-    const renderer_vertex *vertices;
-    const renderer_index_t *indices;
-    renderer_vertices_size_t vertices_size;
-    renderer_index_count_t index_count;
-} renderer_mesh_desc;
-
-renderer_mesh_id renderer_make_mesh(renderer *r, renderer_mesh_desc *desc);
+    Mesh(Vertex* vertices, size_t vertices_size, index_t* indices, index_number_t _index_number);
+    ~Mesh();
+};
+};  // namespace renderer
