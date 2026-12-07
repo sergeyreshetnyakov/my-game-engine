@@ -31,7 +31,7 @@ class Transform {
 
     HMM_Vec3 get_position() { return position; }
     void set_position(HMM_Vec3 pos);
-    void translate(HMM_Vec3 trans);
+    virtual void translate(HMM_Vec3 trans);
 
     HMM_Vec3 get_scale() { return scale; }
     void set_scale(HMM_Vec3 scl);

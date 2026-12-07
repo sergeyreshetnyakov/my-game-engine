@@ -10,8 +10,11 @@ class Node3D : public Node {
     HMM_Mat4 model_matrix = HMM_M4D(1);
 
     virtual void on_transform_change();
-    virtual void on_child_added(Node* child) override;
-    virtual void on_parent_changed() override { on_transform_change(); }
+    virtual void _on_child_added(Node* child) override;
+    virtual void _on_parent_changed() override {
+        on_transform_change();
+        Node::on_parent_changed();
+    }
 
    public:
     Node3D() {
@@ -21,6 +24,9 @@ class Node3D : public Node {
         local_transform.set_change_cb([this]() { on_transform_change(); });
     }
     const HMM_Mat4& get_model_matrix() const { return model_matrix; }
+    HMM_Vec3 get_global_position();
+    HMM_Vec3 get_global_rotation();
+
     Transform& transform() { return local_transform; }
 };
 

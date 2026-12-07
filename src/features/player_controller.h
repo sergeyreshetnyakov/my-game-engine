@@ -4,11 +4,13 @@
 #include "core/events/event.h"
 #include "core/events/event_manager.h"
 #include "core/events/sokol_events_adapter.h"
+#include "core/physics/physics_world.h"
 #include "core/scene/node3d/camera/camera.h"
-#include "core/scene/node3d/node3d.h"
+#include "core/scene/node3d/physics/physical_body.h"
 
-class PlayerController : public scene::Node3D {
+class PlayerController : public scene::PhysicalBody {
    private:
+    scene::Camera* camera = nullptr;
     events::EventManager& event_manager;
     events::subscription_id key_down_subscription;
     events::subscription_id key_up_subscription;
@@ -24,13 +26,19 @@ class PlayerController : public scene::Node3D {
 
     void handle_input_events();
 
+    virtual void on_child_added(Node* child) override;
+
    public:
-    scene::Camera* camera = nullptr;
     float speed = 2.0;
     float mouse_sensitivity = 0.005;
 
-    PlayerController(events::EventManager& event_manager_, float speed_, float mouse_sensitivity_)
-        : event_manager(event_manager_), speed(speed_), mouse_sensitivity(mouse_sensitivity_) {
+    PlayerController(events::EventManager& event_manager_,
+                     std::shared_ptr<physics::PhysicsWorld> world, float speed_, float mass,
+                     float mouse_sensitivity_)
+        : scene::PhysicalBody(world, mass),
+          event_manager(event_manager_),
+          speed(speed_),
+          mouse_sensitivity(mouse_sensitivity_) {
         handle_input_events();
     }
 
@@ -45,6 +53,7 @@ class PlayerController : public scene::Node3D {
 };
 
 inline std::shared_ptr<PlayerController> create_player_controller(
-    events::EventManager& event_manager, float speed, float mouse_sensitivity) {
-    return std::make_shared<PlayerController>(event_manager, speed, mouse_sensitivity);
+    events::EventManager& event_manager, std::shared_ptr<physics::PhysicsWorld> world, float speed,
+    float mass, float mouse_sensitivity) {
+    return std::make_shared<PlayerController>(event_manager, world, speed, mass, mouse_sensitivity);
 }

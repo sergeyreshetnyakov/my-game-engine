@@ -6,8 +6,8 @@
 namespace scene {
 class Node : public std::enable_shared_from_this<Node> {
    protected:
-    virtual void on_child_added(Node* child) {}
-    virtual void on_parent_changed() {}
+    virtual void _on_child_added(Node* child) { on_child_added(child); }
+    virtual void _on_parent_changed() { on_parent_changed(); }
     virtual void _init() { init(); }
     virtual void _frame(float delta_time) { frame(delta_time); }
     virtual void _cleanup() { cleanup(); }
@@ -34,6 +34,8 @@ class Node : public std::enable_shared_from_this<Node> {
 
     Node* get_child(std::string name);
 
+    virtual void on_child_added(Node* child) {}
+    virtual void on_parent_changed() {}
     virtual void init() {}
     virtual void frame(float delta_time) {}
     virtual void cleanup() {}

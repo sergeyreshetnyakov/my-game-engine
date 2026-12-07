@@ -2,7 +2,13 @@
 
 #include "HandmadeMath.h"
 #include "core/events/sokol_events_adapter.h"
+#include "core/scene/node3d/camera/camera.h"
 
+void PlayerController::on_child_added(Node* child) {
+    if (auto* camera_ = dynamic_cast<scene::Camera*>(child)) {
+        camera = camera_;
+    }
+}
 void PlayerController::handle_input_events() {
     {
         auto& key_down = event_manager.get<events::event_input_key_down>();
@@ -58,17 +64,20 @@ void PlayerController::handle_input_events() {
 
 void PlayerController::frame(float delta_time) {
     if (!camera) return;
-    HMM_Vec3 up = {0.0, 1.0, 0.0};
-    auto forward = camera->get_forward();
-    auto right = HMM_Cross(up, forward);
-
-    if (is_w_pressed) transform().translate(forward * speed * delta_time);
-    if (is_s_pressed) transform().translate(-forward * speed * delta_time);
-    if (is_d_pressed) transform().translate(right * speed * delta_time);
-    if (is_a_pressed) transform().translate(-right * speed * delta_time);
-
     camera->rotate_pitch(pending_pitch * mouse_sensitivity * delta_time);
     pending_pitch = 0;
     camera->rotate_yaw(pending_yaw * mouse_sensitivity * delta_time);
     pending_yaw = 0;
+
+    HMM_Vec3 up = {0.0, 1.0, 0.0};
+    auto forward = camera->get_forward();
+    auto right = HMM_Cross(up, forward);
+    HMM_Vec3 velocity = {};
+
+    if (is_w_pressed) velocity += forward;
+    if (is_s_pressed) velocity -= forward;
+    if (is_d_pressed) velocity += right;
+    if (is_a_pressed) velocity -= right;
+
+    set_velocity(HMM_Norm(velocity) * speed);
 }
