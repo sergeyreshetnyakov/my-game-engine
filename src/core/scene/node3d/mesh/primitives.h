@@ -1,9 +1,11 @@
 #pragma once
 #include <cstdint>
 #include <memory>
+#include <utility>
 
 #include "core/renderer/meshes/primitives.h"
 #include "core/renderer/resources/material.h"
+#include "core/scene/node_index.h"
 #include "mesh.h"
 
 namespace scene {
@@ -14,11 +16,13 @@ class Plane : public Mesh {
         : Mesh(std::move(name), renderer_, renderer::create_plane_mesh(width, depth, tiles),
                material_) {}
 };
-inline std::shared_ptr<Plane> create_plane(std::string name,
+inline std::shared_ptr<Plane> create_plane(std::string name, NodeIndex& index,
                                            std::shared_ptr<renderer::Renderer> renderer,
                                            std::shared_ptr<renderer::Material> material,
                                            float width, float depth, uint32_t tiles) {
-    return std::make_shared<Plane>(name, renderer, material, width, depth, tiles);
+    auto ptr = std::make_shared<Plane>(std::move(name), renderer, material, width, depth, tiles);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
 }
 
 class Box : public Mesh {
@@ -29,11 +33,14 @@ class Box : public Mesh {
         : Mesh(std::move(name), renderer_, renderer::create_box_mesh(width, height, depth, tiles),
                material_) {}
 };
-inline std::shared_ptr<Box> create_box(std::string name,
+inline std::shared_ptr<Box> create_box(std::string name, NodeIndex& index,
                                        std::shared_ptr<renderer::Renderer> renderer,
                                        std::shared_ptr<renderer::Material> material, float width,
                                        float height, float depth, uint32_t tiles) {
-    return std::make_shared<Box>(name, renderer, material, width, height, depth, tiles);
+    auto ptr =
+        std::make_shared<Box>(std::move(name), renderer, material, width, height, depth, tiles);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
 }
 
 class Sphere : public Mesh {
@@ -44,11 +51,14 @@ class Sphere : public Mesh {
         : Mesh(std::move(name), renderer_, renderer::create_sphere_mesh(radius, slices, stacks),
                material_) {}
 };
-inline std::shared_ptr<Sphere> create_sphere(std::string name,
+inline std::shared_ptr<Sphere> create_sphere(std::string name, NodeIndex& index,
                                              std::shared_ptr<renderer::Renderer> renderer,
                                              std::shared_ptr<renderer::Material> material,
                                              float radius, uint32_t slices, uint32_t stacks) {
-    return std::make_shared<Sphere>(name, renderer, material, radius, slices, stacks);
+    auto ptr =
+        std::make_shared<Sphere>(std::move(name), renderer, material, radius, slices, stacks);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
 }
 
 class Cylinder : public Mesh {
@@ -59,12 +69,15 @@ class Cylinder : public Mesh {
         : Mesh(std::move(name), renderer_,
                renderer::create_cylinder_mesh(radius, height, slices, stacks), material_) {}
 };
-inline std::shared_ptr<Cylinder> create_cylinder(std::string name,
+inline std::shared_ptr<Cylinder> create_cylinder(std::string name, NodeIndex& index,
                                                  std::shared_ptr<renderer::Renderer> renderer,
                                                  std::shared_ptr<renderer::Material> material,
                                                  float radius, float height, uint32_t slices,
                                                  uint32_t stacks) {
-    return std::make_shared<Cylinder>(name, renderer, material, radius, height, slices, stacks);
+    auto ptr = std::make_shared<Cylinder>(std::move(name), renderer, material, radius, height,
+                                          slices, stacks);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
 }
 
 class Torus : public Mesh {
@@ -76,11 +89,14 @@ class Torus : public Mesh {
                renderer::create_torus_mesh(radius, ring_radius, sides, rings), material_) {}
 };
 
-inline std::shared_ptr<Torus> create_torus(std::string name,
+inline std::shared_ptr<Torus> create_torus(std::string name, NodeIndex& index,
                                            std::shared_ptr<renderer::Renderer> renderer,
                                            std::shared_ptr<renderer::Material> material,
                                            float radius, float ring_radius, uint16_t sides,
                                            uint16_t rings) {
-    return std::make_shared<Torus>(name, renderer, material, radius, ring_radius, sides, rings);
+    auto ptr = std::make_shared<Torus>(std::move(name), renderer, material, radius, ring_radius,
+                                       sides, rings);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
 }
 };  // namespace scene

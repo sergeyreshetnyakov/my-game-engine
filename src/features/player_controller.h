@@ -4,11 +4,10 @@
 #include "core/events/event.h"
 #include "core/events/event_manager.h"
 #include "core/events/sokol_events_adapter.h"
-#include "core/physics/physics_world.h"
 #include "core/scene/node3d/camera/camera.h"
-#include "core/scene/node3d/physics/physical_body.h"
+#include "core/scene/node3d/node3d.h"
 
-class PlayerController : public scene::PhysicalBody {
+class PlayerController : public scene::Node3D {
    private:
     scene::Camera* camera = nullptr;
     events::EventManager& event_manager;
@@ -32,10 +31,9 @@ class PlayerController : public scene::PhysicalBody {
     float speed = 2.0;
     float mouse_sensitivity = 0.005;
 
-    PlayerController(events::EventManager& event_manager_,
-                     std::shared_ptr<physics::PhysicsWorld> world, float speed_, float mass,
+    PlayerController(std::string name_, events::EventManager& event_manager_, float speed_,
                      float mouse_sensitivity_)
-        : scene::PhysicalBody(world, mass),
+        : scene::Node3D(name_),
           event_manager(event_manager_),
           speed(speed_),
           mouse_sensitivity(mouse_sensitivity_) {
@@ -53,7 +51,6 @@ class PlayerController : public scene::PhysicalBody {
 };
 
 inline std::shared_ptr<PlayerController> create_player_controller(
-    events::EventManager& event_manager, std::shared_ptr<physics::PhysicsWorld> world, float speed,
-    float mass, float mouse_sensitivity) {
-    return std::make_shared<PlayerController>(event_manager, world, speed, mass, mouse_sensitivity);
+    std::string name, events::EventManager& event_manager, float speed, float mouse_sensitivity) {
+    return std::make_shared<PlayerController>(name, event_manager, speed, mouse_sensitivity);
 }

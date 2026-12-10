@@ -33,7 +33,7 @@ HMM_Vec3 scene::Node3D::get_global_position() {
 }
 
 HMM_Vec3 scene::Node3D::get_global_rotation() {
-    float pitch_rad = asinf(-model_matrix.Columns[2].Y);
+    float pitch_rad = asinf(HMM_Clamp(-1.0f, -model_matrix.Columns[2].Y, 1.0f));
     float yaw_rad = atan2f(model_matrix.Columns[2].X, model_matrix.Columns[2].Z);
     float roll_rad = atan2f(model_matrix.Columns[0].Y, model_matrix.Columns[1].Y);
 

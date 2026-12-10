@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
 
+#include "../../node_index.h"
 #include "../node3d.h"
 #include "HandmadeMath.h"
 
@@ -61,11 +62,17 @@ class Camera : public Node3D {
         recompute_view_projection_matrix();
     }
 };
-inline std::shared_ptr<Camera> create_camera(std::string name, float aspect_ratio) {
-    return std::make_shared<Camera>(name, aspect_ratio);
+inline std::shared_ptr<Camera> create_camera(std::string name, NodeIndex& index,
+                                             float aspect_ratio) {
+    std::shared_ptr<Camera> ptr = std::make_shared<Camera>(name, aspect_ratio);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
 }
-inline std::shared_ptr<Camera> create_camera(std::string name, float aspect_ratio, float fov,
-                                             float near_distance, float far_distance) {
-    return std::make_shared<Camera>(name, aspect_ratio, fov, near_distance, far_distance);
+inline std::shared_ptr<Camera> create_camera(std::string name, NodeIndex& index, float aspect_ratio,
+                                             float fov, float near_distance, float far_distance) {
+    std::shared_ptr<Camera> ptr =
+        std::make_shared<Camera>(name, aspect_ratio, fov, near_distance, far_distance);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
 }
 };  // namespace scene

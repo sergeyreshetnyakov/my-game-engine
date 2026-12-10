@@ -10,16 +10,9 @@
 #include "HandmadeMath.h"
 #include "core/events/event_manager.h"
 #include "core/events/sokol_events_adapter.h"
-#include "core/physics/physics_world.h"
 #include "core/renderer/renderer.h"
-#include "core/renderer/resources/material.h"
 #include "core/renderer/resources/texture.h"
-#include "core/scene/node.h"
-#include "core/scene/node3d/camera/camera.h"
 #include "core/scene/node3d/mesh/primitives.h"
-#include "core/scene/node3d/node3d.h"
-#include "core/scene/node3d/physics/collider.h"
-#include "core/scene/node3d/physics/physical_body.h"
 #include "core/scene/scene.h"
 #include "core/scene/scene_manager.h"
 #include "features/player_controller.h"
@@ -30,44 +23,22 @@ static std::function<void(const sapp_event*)> sapp_event_cb;
 
 static std::shared_ptr<scene::Scene> create_scene() {
     auto renderer = renderer::create_renderer(SG_FILTER_LINEAR);
-    auto physics = physics::create_physics_world(10.0);
     auto root = scene::create_node3d("root");
 
     auto camera = scene::create_camera("camera", sapp_widthf() / sapp_heightf());
-    auto collider = scene::create_capsule_collider(0.5, 1);
-    auto player = create_player_controller(*event_manager, physics, 2.5, 0.0, 0.05);
-    player->add_child(collider);
+    auto player = create_player_controller("player", *event_manager, 2.5, 0.005);
     player->add_child(camera);
     root->add_child(player);
-
-    player->transform().set_position(HMM_Vec3{0.0, 0.0, 0.0});
 
     auto texture = renderer::create_texture_from_file("textures/wooden_crate.jpg");
     auto material = renderer::create_material(texture, HMM_Vec4{1.0, 1.0, 1.0, 1.0});
 
-    auto floor = scene::create_physical_body(physics, 0);
-    auto floor_mesh = scene::create_box("box_mesh", renderer, material, 50, 1, 50, 1);
-    auto floor_collider = scene::create_box_collider(50, 1, 50);
-    floor->add_child(floor_mesh);
-    floor->add_child(floor_collider);
-    root->add_child(floor);
-    floor->transform().set_position(HMM_Vec3{0.0, 5.0, 0.0});
-
-    auto floor1 = scene::create_physical_body(physics, 0);
-    auto floor1_mesh = scene::create_box("box_mesh", renderer, material, 50, 1, 50, 1);
-    auto floor1_collider = scene::create_box_collider(50, 1, 50);
-    floor1->add_child(floor1_mesh);
-    floor1->add_child(floor1_collider);
-    root->add_child(floor1);
-    floor1->transform().set_position(HMM_Vec3{0.0, -5.0, 0.0});
-
-    auto box1 = scene::create_physical_body(physics, 1);
-    auto box1_mesh = scene::create_box("box1", renderer, material, 1, 1, 1, 1);
-    auto box1_collider = scene::create_box_collider(1, 1, 1);
-    box1->add_child(box1_mesh);
-    box1->add_child(box1_collider);
-    root->add_child(box1);
-    box1->transform().set_position(HMM_Vec3{0.0, 0.0, 3.0});
+    // auto box1 = scene::create_physical_body("box1", physics, 1, HMM_Vec3{3.0, 0.0, 3.0});
+    // auto box1_mesh = scene::create_box("box1_mesh", renderer, material, 1, 1, 1, 1);
+    // auto box1_collider = scene::create_box_collider("box1_collider", 1, 1, 1);
+    // box1->add_child(box1_mesh);
+    // box1->add_child(box1_collider);
+    // root->add_child(box1);
 
     auto box2 = scene::create_box("box2", renderer, material, 1, 1, 1, 1);
     box2->transform().set_position(HMM_Vec3{0.0, 0.0, -3.0});
@@ -81,7 +52,7 @@ static std::shared_ptr<scene::Scene> create_scene() {
     box4->transform().set_position(HMM_Vec3{-3.0, 0.0, 0.0});
     root->add_child(box4);
 
-    auto scene = scene::create_scene(root, camera, renderer, physics);
+    auto scene = scene::create_scene(root, camera, renderer);
 
     return scene;
 }
@@ -103,14 +74,13 @@ static void frame() {
     float delta_time = sapp_frame_duration();
 
     scene_manager->update();
+    scene::Scene current_scene = scene_manager->current();
 
-    scene_manager->current().root()->recursive_frame(delta_time);
-    scene_manager->current().physics_world()->process_physics(1.0 / 60.0);
-    scene_manager->current().renderer()->begin_pass();
-    scene_manager->current().renderer()->draw_frame(
-        scene_manager->current().camera()->get_view_projection_matrix());
-    scene_manager->current().renderer()->end_pass();
-    scene_manager->current().renderer()->commit();
+    current_scene.root()->recursive_frame(delta_time);
+    current_scene.renderer()->begin_pass();
+    current_scene.renderer()->draw_frame(current_scene.camera()->get_view_projection_matrix());
+    current_scene.renderer()->end_pass();
+    current_scene.renderer()->commit();
 }
 
 static void cleanup() {

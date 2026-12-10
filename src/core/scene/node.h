@@ -3,7 +3,13 @@
 #include <string>
 #include <vector>
 
+#include "core/scene/node_index.h"
+
 namespace scene {
+
+using node_id = uint32_t;  // also defined in node_index.h
+class NodeIndex;
+
 class Node : public std::enable_shared_from_this<Node> {
    protected:
     virtual void _on_child_added(Node* child) { on_child_added(child); }
@@ -16,6 +22,7 @@ class Node : public std::enable_shared_from_this<Node> {
     std::string name = "Node";
     std::weak_ptr<Node> parent;
     std::vector<std::shared_ptr<Node>> children;
+    node_id id = 0;
 
     Node() = default;
     virtual ~Node() = default;
@@ -29,10 +36,19 @@ class Node : public std::enable_shared_from_this<Node> {
 
     bool is_ancestor_of(const Node* node);
     void add_child(std::shared_ptr<Node> child);
-    void remove_from_parent();
     void reparent(std::weak_ptr<Node> new_parent);
+    void remove_from_parent();
 
-    Node* get_child(std::string name);
+    template <typename T>
+    T* get_child(std::string_view name) {
+        for (auto& c : children) {
+            if (c->name == name) {
+                return dynamic_cast<T*>(c.get());
+            }
+        }
+
+        return nullptr;
+    }
 
     virtual void on_child_added(Node* child) {}
     virtual void on_parent_changed() {}
@@ -62,5 +78,9 @@ class Node : public std::enable_shared_from_this<Node> {
     }
 };
 
-inline std::shared_ptr<Node> create_node(std::string name) { return std::make_shared<Node>(name); }
+inline std::shared_ptr<Node> create_node(std::string name, NodeIndex& index) {
+    std::shared_ptr<Node> ptr = std::make_shared<Node>(name);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
+}
 };  // namespace scene

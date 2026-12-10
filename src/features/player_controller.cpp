@@ -64,20 +64,37 @@ void PlayerController::handle_input_events() {
 
 void PlayerController::frame(float delta_time) {
     if (!camera) return;
-    camera->rotate_pitch(pending_pitch * mouse_sensitivity * delta_time);
+
+    camera->rotate_pitch(pending_pitch * mouse_sensitivity);
     pending_pitch = 0;
-    camera->rotate_yaw(pending_yaw * mouse_sensitivity * delta_time);
+    camera->rotate_yaw(pending_yaw * mouse_sensitivity);
     pending_yaw = 0;
 
-    HMM_Vec3 up = {0.0, 1.0, 0.0};
-    auto forward = camera->get_forward();
-    auto right = HMM_Cross(up, forward);
-    HMM_Vec3 velocity = {};
+    HMM_Vec3 up = {0.0f, 1.0f, 0.0f};
+    HMM_Vec3 forward = camera->get_forward();
+    forward.Y = 0.0f;
+
+    if (HMM_LenSqr(forward) > 0.0001f) {
+        forward = HMM_Norm(forward);
+    } else {
+        forward = {0.0f, 0.0f, 0.0f};
+    }
+
+    HMM_Vec3 right = {0.0f, 0.0f, 0.0f};
+    if (HMM_LenSqr(forward) > 0.0001f) {
+        right = HMM_Norm(HMM_Cross(forward, up));
+    }
+
+    HMM_Vec3 velocity = {0.0f, 0.0f, 0.0f};
 
     if (is_w_pressed) velocity += forward;
     if (is_s_pressed) velocity -= forward;
     if (is_d_pressed) velocity += right;
     if (is_a_pressed) velocity -= right;
 
-    set_velocity(HMM_Norm(velocity) * speed);
+    if (HMM_LenSqr(velocity) > 0.0001f) {
+        velocity = HMM_Norm(velocity) * speed;
+    }
+
+    transform().translate(velocity * delta_time);
 }

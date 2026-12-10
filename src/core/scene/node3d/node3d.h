@@ -30,7 +30,9 @@ class Node3D : public Node {
     Transform& transform() { return local_transform; }
 };
 
-inline std::shared_ptr<Node3D> create_node3d(std::string name) {
+inline std::shared_ptr<Node3D> create_node3d(std::string name, NodeIndex& index) {
+    std::shared_ptr<Node3D> ptr = std::make_shared<Node3D>(name);
+    ptr->id = index.add_node(ptr.get());
     return std::make_shared<Node3D>(name);
 }
 };  // namespace scene

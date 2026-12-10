@@ -18,16 +18,7 @@ void scene::Node::add_child(std::shared_ptr<Node> child) {
     if (child->is_ancestor_of(this)) return;
     child->parent = shared_from_this();
     children.push_back(child);
-    on_child_added(child.get());
-}
-
-scene::Node* scene::Node::get_child(std::string name) {
-    for (auto& c : children) {
-        if (c->name == name) {
-            return c.get();
-        }
-    }
-    return nullptr;
+    _on_child_added(child.get());
 }
 
 void scene::Node::remove_from_parent() {

@@ -1,11 +1,11 @@
 #pragma once
-#include <iostream>
 #include <memory>
 
 #include "../node3d.h"
 #include "core/renderer/renderer.h"
 #include "core/renderer/resources/material.h"
 #include "core/renderer/resources/mesh.h"
+#include "core/scene/node_index.h"
 
 namespace scene {
 class Mesh : public Node3D {
@@ -30,10 +30,12 @@ class Mesh : public Node3D {
     void set_material(std::shared_ptr<renderer::Material> new_material) { material = new_material; }
 };
 
-inline std::shared_ptr<Mesh> create_mesh(std::string name,
+inline std::shared_ptr<Mesh> create_mesh(std::string name, NodeIndex& index,
                                          std::shared_ptr<renderer::Renderer> renderer_,
                                          std::shared_ptr<renderer::Mesh> mesh_,
                                          std::shared_ptr<renderer::Material> material_) {
-    return std::make_shared<Mesh>(name, renderer_, mesh_, material_);
+    std::shared_ptr<Mesh> ptr = std::make_shared<Mesh>(name, renderer_, mesh_, material_);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
 }
 };  // namespace scene
