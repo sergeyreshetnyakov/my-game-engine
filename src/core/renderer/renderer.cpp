@@ -4,8 +4,8 @@
 
 #include <iostream>
 
-#include "default_pipeline/default_pipeline.h"
-#include "resources/mesh.h"
+#include "core/renderer/default_pipeline/default_pipeline.h"
+#include "core/renderer/resources/mesh.h"
 
 renderer::Renderer::Renderer(sg_filter texture_filter) {
     sg_pipeline_desc pipeline_desc = {};

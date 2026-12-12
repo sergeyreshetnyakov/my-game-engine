@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <memory>
 
+#include "core/scene/node_index.h"
+
+
 bool scene::Node::is_ancestor_of(const Node* node) {
     if (!node) return false;
     auto p = node->parent.lock();
@@ -40,4 +43,31 @@ void scene::Node::reparent(std::weak_ptr<Node> new_parent) {
     auto self = shared_from_this();
     self->remove_from_parent();
     p->add_child(self);
+}
+
+void scene::Node::recursive_init() {
+    _init();
+    for (auto& child : children) {
+        child->recursive_init();
+    }
+}
+
+void scene::Node::recursive_frame(float delta_time) {
+    _frame(delta_time);
+    for (auto& child : children) {
+        child->recursive_frame(delta_time);
+    }
+}
+
+void scene::Node::recursive_cleanup() {
+    _cleanup();
+    for (auto& child : children) {
+        child->recursive_cleanup();
+    }
+}
+
+std::shared_ptr<scene::Node> scene::create_node(std::string name, scene::NodeIndex& index) {
+    std::shared_ptr<scene::Node> ptr = std::make_shared<scene::Node>(name);
+    ptr->id = index.add_node(ptr.get());
+    return ptr;
 }

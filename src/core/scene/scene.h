@@ -1,10 +1,11 @@
 #pragma once
 #include <memory>
 
+#include "core/physics/physics_world.h"
 #include "core/renderer/renderer.h"
-#include "core/scene/node.h"
-#include "core/scene/node3d/camera/camera.h"
 #include "core/scene/node_index.h"
+#include "core/scene/nodes/node.h"
+#include "core/scene/nodes/node3d/camera/camera.h"
 
 namespace scene {
 
@@ -14,6 +15,7 @@ class Scene {
     std::shared_ptr<Node> root_;
     std::shared_ptr<Camera> camera_;
     std::unique_ptr<NodeIndex> node_index_;
+    std::unique_ptr<physics::World> physics_world_;
 
    public:
     Scene(std::shared_ptr<Node> root, std::shared_ptr<Camera> camera,
@@ -27,6 +29,7 @@ class Scene {
     const std::shared_ptr<renderer::Renderer>& renderer() const { return renderer_; }
     const std::shared_ptr<Camera>& camera() const { return camera_; }
     const NodeIndex* node_index() const { return node_index_.get(); }
+    const physics::World* physics_world() const { return physics_world_.get(); }
 };
 
 inline std::shared_ptr<Scene> create_scene(std::shared_ptr<Node> root,

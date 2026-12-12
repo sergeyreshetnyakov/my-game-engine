@@ -1,13 +1,12 @@
 #pragma once
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "core/scene/node_index.h"
-
 namespace scene {
 
-using node_id = uint32_t;  // also defined in node_index.h
+using node_id = uint32_t;  // also declared in node_index.h
 class NodeIndex;
 
 class Node : public std::enable_shared_from_this<Node> {
@@ -56,31 +55,10 @@ class Node : public std::enable_shared_from_this<Node> {
     virtual void frame(float delta_time) {}
     virtual void cleanup() {}
 
-    void recursive_init() {
-        _init();
-        for (auto& child : children) {
-            child->recursive_init();
-        }
-    }
-
-    void recursive_frame(float delta_time) {
-        _frame(delta_time);
-        for (auto& child : children) {
-            child->recursive_frame(delta_time);
-        }
-    }
-
-    void recursive_cleanup() {
-        _cleanup();
-        for (auto& child : children) {
-            child->recursive_cleanup();
-        }
-    }
+    void recursive_init();
+    void recursive_frame(float delta_time);
+    void recursive_cleanup();
 };
 
-inline std::shared_ptr<Node> create_node(std::string name, NodeIndex& index) {
-    std::shared_ptr<Node> ptr = std::make_shared<Node>(name);
-    ptr->id = index.add_node(ptr.get());
-    return ptr;
-}
+std::shared_ptr<Node> create_node(std::string name, NodeIndex& index);
 };  // namespace scene

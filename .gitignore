@@ -2,3 +2,4 @@
 build
 sokol-tools-bin
 textures
+clang-mingw.cmake

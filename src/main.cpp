@@ -2,106 +2,38 @@
 #include <sokol_gfx.h>
 #include <sokol_glue.h>
 #include <sokol_log.h>
-#include <stdlib.h>
 
-#include <functional>
-#include <memory>
-
-#include "HandmadeMath.h"
-#include "core/events/event_manager.h"
-#include "core/events/sokol_events_adapter.h"
-#include "core/renderer/renderer.h"
-#include "core/renderer/resources/texture.h"
-#include "core/scene/node3d/mesh/primitives.h"
-#include "core/scene/scene.h"
-#include "core/scene/scene_manager.h"
-#include "features/player_controller.h"
-
-static std::shared_ptr<scene::SceneManager> scene_manager;
-static std::shared_ptr<events::EventManager> event_manager;
-static std::function<void(const sapp_event*)> sapp_event_cb;
-
-static std::shared_ptr<scene::Scene> create_scene() {
-    auto renderer = renderer::create_renderer(SG_FILTER_LINEAR);
-    auto root = scene::create_node3d("root");
-
-    auto camera = scene::create_camera("camera", sapp_widthf() / sapp_heightf());
-    auto player = create_player_controller("player", *event_manager, 2.5, 0.005);
-    player->add_child(camera);
-    root->add_child(player);
-
-    auto texture = renderer::create_texture_from_file("textures/wooden_crate.jpg");
-    auto material = renderer::create_material(texture, HMM_Vec4{1.0, 1.0, 1.0, 1.0});
-
-    // auto box1 = scene::create_physical_body("box1", physics, 1, HMM_Vec3{3.0, 0.0, 3.0});
-    // auto box1_mesh = scene::create_box("box1_mesh", renderer, material, 1, 1, 1, 1);
-    // auto box1_collider = scene::create_box_collider("box1_collider", 1, 1, 1);
-    // box1->add_child(box1_mesh);
-    // box1->add_child(box1_collider);
-    // root->add_child(box1);
-
-    auto box2 = scene::create_box("box2", renderer, material, 1, 1, 1, 1);
-    box2->transform().set_position(HMM_Vec3{0.0, 0.0, -3.0});
-    root->add_child(box2);
-
-    auto box3 = scene::create_box("box3", renderer, material, 1, 1, 1, 1);
-    box3->transform().set_position(HMM_Vec3{3.0, 0.0, 0.0});
-    root->add_child(box3);
-
-    auto box4 = scene::create_box("box4", renderer, material, 1, 1, 1, 1);
-    box4->transform().set_position(HMM_Vec3{-3.0, 0.0, 0.0});
-    root->add_child(box4);
-
-    auto scene = scene::create_scene(root, camera, renderer);
-
-    return scene;
-}
+// static std::shared_ptr<scene::SceneManager> scene_manager;
+// static std::shared_ptr<events::EventManager> event_manager;
+// static std::function<void(const sapp_event*)> sapp_event_cb;
 
 static void init() {
     sg_desc desc = {};
     desc.environment = sglue_environment();
     desc.logger.func = slog_func;
-    sg_setup(&desc);
-    sapp_lock_mouse(true);
-
-    auto scene = create_scene();
-    scene_manager = scene::create_scene_manager(scene, *event_manager);
-
-    scene_manager->current().root()->recursive_init();
 }
 
-static void frame() {
-    float delta_time = sapp_frame_duration();
-
-    scene_manager->update();
-    scene::Scene current_scene = scene_manager->current();
-
-    current_scene.root()->recursive_frame(delta_time);
-    current_scene.renderer()->begin_pass();
-    current_scene.renderer()->draw_frame(current_scene.camera()->get_view_projection_matrix());
-    current_scene.renderer()->end_pass();
-    current_scene.renderer()->commit();
-}
+static void frame() {}
 
 static void cleanup() {
-    if (scene_manager) {
-        scene_manager->current().root()->recursive_cleanup();
-        scene_manager.reset();
-    }
-    if (event_manager) {
-        event_manager.reset();
-    }
-    sapp_event_cb = nullptr;
+    // if (scene_manager) {
+    //     scene_manager->current().root()->recursive_cleanup();
+    //     scene_manager.reset();
+    // }
+    // if (event_manager) {
+    //     event_manager.reset();
+    // }
+    // sapp_event_cb = nullptr;
     sg_shutdown();
 }
 
 static void event(const sapp_event* e) {
-    if (sapp_event_cb) sapp_event_cb(e);
+    // if (sapp_event_cb) sapp_event_cb(e);
 }
 
 sapp_desc sokol_main(int argc, char* argv[]) {
-    event_manager = events::create_event_manager();
-    sapp_event_cb = events::create_sapp_event_cb(*event_manager);
+    // event_manager = events::create_event_manager();
+    // sapp_event_cb = events::create_sapp_event_cb(*event_manager);
 
     (void)argc;
     (void)argv;

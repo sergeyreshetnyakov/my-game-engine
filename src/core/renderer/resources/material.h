@@ -4,7 +4,7 @@
 #include <memory>
 
 #include "HandmadeMath.h"
-#include "texture.h"
+#include "core/renderer/resources/texture.h"
 
 namespace renderer {
 class Material {

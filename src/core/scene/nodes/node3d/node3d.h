@@ -1,7 +1,8 @@
 #pragma once
-#include "../node.h"
 #include "HandmadeMath.h"
-#include "transform/transform.h"
+#include "core/scene/node_index.h"
+#include "core/scene/nodes/node.h"
+#include "core/scene/nodes/node3d/transform/transform.h"
 
 namespace scene {
 class Node3D : public Node {
@@ -20,9 +21,11 @@ class Node3D : public Node {
     Node3D() {
         local_transform.set_change_cb([this]() { on_transform_change(); });
     };
+
     Node3D(std::string name_) : Node(std::move(name_)) {
         local_transform.set_change_cb([this]() { on_transform_change(); });
     }
+
     const HMM_Mat4& get_model_matrix() const { return model_matrix; }
     HMM_Vec3 get_global_position();
     HMM_Vec3 get_global_rotation();

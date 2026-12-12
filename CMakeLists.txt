@@ -28,23 +28,34 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(HandmadeMath)
 
+FetchContent_Declare(
+  box3d
+  GIT_REPOSITORY https://github.com/erincatto/box3d.git
+  GIT_TAG v0.1.0
+)
+FetchContent_MakeAvailable(box3d)
+
 file(COPY ${CMAKE_SOURCE_DIR}/textures DESTINATION ${CMAKE_BINARY_DIR}/)
 
 add_executable(app "src/main.cpp"
-    "src/core/sokol_impl.cpp"
-    "src/core/stb_impl.cpp"
-    "src/core/renderer/renderer.cpp"
-    "src/core/renderer/resources/mesh.cpp"
-    "src/core/renderer/resources/texture.cpp"
-    "src/core/renderer/resources/material.cpp"
-    "src/core/renderer/meshes/primitives.cpp"
-    "src/core/scene/node.cpp"
-    "src/core/scene/node3d/node3d.cpp"
-    "src/core/scene/node3d/camera/camera.cpp"
-    "src/core/scene/node3d/transform/transform.cpp"
-    "src/core/events/sokol_events_adapter.cpp"
-    "src/features/player_controller.cpp"
+  "src/core/sokol_impl.cpp"
+  "src/core/stb_impl.cpp"
+
+  "src/core/events/sokol_events_adapter.cpp"
+
+  "src/core/renderer/renderer.cpp"
+  "src/core/renderer/resources/texture.cpp"
+  "src/core/renderer/resources/material.cpp"
+  "src/core/renderer/resources/mesh.cpp"
+
+  "src/core/scene/node_index.cpp"
+  "src/core/scene/nodes/node.cpp"
+  "src/core/scene/nodes/node3d/node3d.cpp"
+  "src/core/scene/nodes/node3d/camera/camera.cpp"
+  "src/core/scene/nodes/node3d/transform/transform.cpp"
 )
+target_compile_definitions(app PRIVATE SOKOL_GLCORE)
+target_compile_definitions(app PRIVATE SOKOL_DEBUG)
 
 target_include_directories(app PRIVATE
     ${CMAKE_SOURCE_DIR}/src
@@ -62,7 +73,5 @@ target_link_libraries(app PRIVATE
     gdi32
     opengl32
     OpenGL::GL
+    box3d::box3d
 )
-
-target_compile_definitions(app PRIVATE SOKOL_GLCORE)
-target_compile_definitions(app PRIVATE SOKOL_DEBUG)

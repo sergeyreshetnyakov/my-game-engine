@@ -1,9 +1,9 @@
 #pragma once
 #include <memory>
 
-#include "../events/event.h"
-#include "./scene.h"
+#include "core/events/event.h"
 #include "core/events/event_manager.h"
+#include "scene.h"
 
 namespace scene {
 
@@ -28,13 +28,13 @@ class SceneManager {
     SceneManager(const SceneManager&) = delete;
     SceneManager& operator=(const SceneManager&) = delete;
 
+    Scene& current() { return *current_scene; }
     void update() {
         if (pending_scene) {
             current_scene->root()->recursive_cleanup();
             current_scene = std::move(pending_scene);
         }
     }
-    Scene& current() { return *current_scene; }
 };
 
 inline std::shared_ptr<SceneManager> create_scene_manager(std::shared_ptr<Scene> initial,

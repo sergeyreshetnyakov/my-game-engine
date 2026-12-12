@@ -1,11 +1,12 @@
 #pragma once
 #include <memory>
 
-#include "../node3d.h"
 #include "core/renderer/renderer.h"
 #include "core/renderer/resources/material.h"
 #include "core/renderer/resources/mesh.h"
 #include "core/scene/node_index.h"
+#include "core/scene/nodes/node3d/node3d.h"
+
 
 namespace scene {
 class Mesh : public Node3D {

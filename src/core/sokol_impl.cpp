@@ -5,5 +5,3 @@
 #include <sokol_glue.h>
 #include <sokol_log.h>
 #include <util/sokol_shape.h>
-#undef SOKOL_IMPL
-#undef SOKOL_SHAPE_IMPL

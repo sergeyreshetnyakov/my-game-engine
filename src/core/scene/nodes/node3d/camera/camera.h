@@ -1,9 +1,9 @@
 #pragma once
 #include <memory>
 
-#include "../../node_index.h"
-#include "../node3d.h"
 #include "HandmadeMath.h"
+#include "core/scene/node_index.h"
+#include "core/scene/nodes/node3d/node3d.h"
 
 namespace scene {
 class Camera : public Node3D {
