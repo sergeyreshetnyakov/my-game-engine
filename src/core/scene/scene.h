@@ -23,13 +23,14 @@ class Scene {
         : root_(std::move(root)),
           camera_(std::move(camera)),
           renderer_(std::move(renderer)),
-          node_index_(std::move(create_node_index())) {}
+          node_index_(std::move(create_node_index())),
+          physics_world_(physics::create_world()) {}
 
     const std::shared_ptr<Node>& root() const { return root_; }
     const std::shared_ptr<renderer::Renderer>& renderer() const { return renderer_; }
     const std::shared_ptr<Camera>& camera() const { return camera_; }
     const NodeIndex* node_index() const { return node_index_.get(); }
-    const physics::World* physics_world() const { return physics_world_.get(); }
+    physics::World* physics_world() { return physics_world_.get(); }
 };
 
 inline std::shared_ptr<Scene> create_scene(std::shared_ptr<Node> root,

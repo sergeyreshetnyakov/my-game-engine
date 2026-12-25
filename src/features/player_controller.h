@@ -1,13 +1,15 @@
 #pragma once
+
 #include <memory>
+#include <string>
 
 #include "core/events/event.h"
 #include "core/events/event_manager.h"
-#include "core/events/sokol_events_adapter.h"
-#include "core/scene/node3d/camera/camera.h"
-#include "core/scene/node3d/node3d.h"
+#include "core/scene/node_index.h"
+#include "core/scene/nodes/node3d/camera/camera.h"
+#include "core/scene/nodes/node3d/physics/rigid_body.h"
 
-class PlayerController : public scene::Node3D {
+class PlayerController : public scene::RigidBody {
    private:
     scene::Camera* camera = nullptr;
     events::EventManager& event_manager;
@@ -15,8 +17,8 @@ class PlayerController : public scene::Node3D {
     events::subscription_id key_up_subscription;
     events::subscription_id mouse_motion_subscription;
 
-    float pending_yaw = 0.0;
-    float pending_pitch = 0.0;
+    float pending_yaw = 0.0f;
+    float pending_pitch = 0.0f;
 
     bool is_w_pressed = false;
     bool is_a_pressed = false;
@@ -25,32 +27,29 @@ class PlayerController : public scene::Node3D {
 
     void handle_input_events();
 
-    virtual void on_child_added(Node* child) override;
+   protected:
+    void on_child_added(scene::Node* child) override;
 
    public:
-    float speed = 2.0;
-    float mouse_sensitivity = 0.005;
+    float speed = 5.0f;
+    float mouse_sensitivity = 0.005f;
 
-    PlayerController(std::string name_, events::EventManager& event_manager_, float speed_,
-                     float mouse_sensitivity_)
-        : scene::Node3D(name_),
+    PlayerController(std::string name_, physics::World* world, events::EventManager& event_manager_,
+                     float speed_, float mouse_sensitivity_)
+        : scene::RigidBody(world),
           event_manager(event_manager_),
           speed(speed_),
           mouse_sensitivity(mouse_sensitivity_) {
+        name = std::move(name_);
         handle_input_events();
     }
 
-    ~PlayerController() {
-        event_manager.get<events::event_input_key_down>().unsubscribe(key_down_subscription);
-        event_manager.get<events::event_input_key_up>().unsubscribe(key_up_subscription);
-        event_manager.get<events::event_input_mouse_motion>().unsubscribe(
-            mouse_motion_subscription);
-    }
-
-    virtual void frame(float delta_time) override;
+    void frame(float delta_time) override;
 };
 
 inline std::shared_ptr<PlayerController> create_player_controller(
-    std::string name, events::EventManager& event_manager, float speed, float mouse_sensitivity) {
-    return std::make_shared<PlayerController>(name, event_manager, speed, mouse_sensitivity);
+    std::string name, physics::World* world, events::EventManager& event_manager, float speed,
+    float mouse_sensitivity) {
+    return std::make_shared<PlayerController>(std::move(name), world, event_manager, speed,
+                                              mouse_sensitivity);
 }

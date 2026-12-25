@@ -43,16 +43,21 @@ add_executable(app "src/main.cpp"
 
   "src/core/events/sokol_events_adapter.cpp"
 
+  "src/core/physics/helpers.cpp"
+
+  "src/core/renderer/meshes/primitives.cpp"
   "src/core/renderer/renderer.cpp"
-  "src/core/renderer/resources/texture.cpp"
   "src/core/renderer/resources/material.cpp"
   "src/core/renderer/resources/mesh.cpp"
+  "src/core/renderer/resources/texture.cpp"
 
   "src/core/scene/node_index.cpp"
   "src/core/scene/nodes/node.cpp"
   "src/core/scene/nodes/node3d/node3d.cpp"
   "src/core/scene/nodes/node3d/camera/camera.cpp"
   "src/core/scene/nodes/node3d/transform/transform.cpp"
+
+  "src/features/player_controller.cpp"
 )
 target_compile_definitions(app PRIVATE SOKOL_GLCORE)
 target_compile_definitions(app PRIVATE SOKOL_DEBUG)
